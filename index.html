@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Zistwar Lamizik</title>
-<meta name="claude:search" content="Jeu musical de soirée en français, à jouer à plusieurs équipes sur un seul téléphone. On écoute un extrait et on place la chanson dans une frise du temps. Trois frises par équipe : France, Maurice, anglophone. Jetons, paris et défis. Décor de lagon jaune, bleu et rouge avec une ravanne. Blind test, quiz musical, jeu de chronologie. Un bouton teste le son sur une enceinte Bluetooth.">
+<meta name="claude:search" content="Jeu musical de soirée en français, à jouer à plusieurs équipes sur un seul téléphone. On écoute un extrait tiré au hasard et on place la chanson dans une frise du temps. La première équipe à 10 cartes gagne. Chansons françaises, mauriciennes et anglophones, choix de la période, jetons pour contester ou passer. Décor de plage avec une ravanne. Blind test, quiz musical, jeu de chronologie. Un bouton teste le son sur une enceinte Bluetooth.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4694a">
 <meta name="robots" content="noindex">
@@ -18,7 +18,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--jaune);color:var(--encre);color-scheme:light;font:16px/1.5 Rubik,"Trebuchet MS",sans-serif;overflow-x:clip}
-main{max-width:620px;min-height:100%;margin:auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:16px}
+main{max-width:620px;min-height:100%;margin:auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:16px}
 h1,h2,p,ol,ul{margin:0}
 h1{font-size:clamp(38px,11vw,52px);font-weight:900;line-height:1;letter-spacing:-.02em}
 h2{font-size:26px;font-weight:900;line-height:1.1}
@@ -44,14 +44,8 @@ legend,label.titre{font-weight:700;padding:0;margin-bottom:6px;display:block}
 .scores div{background:#ffe08a;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.35}
 .scores .actif{background:var(--encre);color:#fff}
 .scores b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
-.pile{display:grid;place-items:center start;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:4px 12px;padding:16px 18px;border-radius:18px;min-height:92px}
-.pile strong{font-size:24px;font-weight:900}
-.pile small{font-size:15px;font-weight:500;grid-column:1}
-.points{display:flex;gap:6px;grid-row:1/3;grid-column:2}
-.points i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
-.points i.ok{background:#fff}
 .FR{background:var(--FR)}.MU{background:var(--MU)}.EN{background:var(--EN)}
-.tambour{background:none;padding:0;width:min(62vw,250px);aspect-ratio:1;margin:auto;border-radius:50%;min-height:0;color:var(--encre)}
+.tambour{background:none;padding:0;width:min(46vw,200px);aspect-ratio:1;margin:auto;border-radius:50%;min-height:0;color:var(--encre)}
 .tambour svg{width:100%;height:100%;display:block;overflow:visible}
 .joue .peau{animation:frappe .5s ease-out infinite;transform-origin:100px 100px}
 @keyframes frappe{0%{transform:scale(.965)}40%{transform:scale(1)}}
@@ -63,14 +57,16 @@ legend,label.titre{font-weight:700;padding:0;margin-bottom:6px;display:block}
 .frise .long{font-size:15px}
 .frise button{background:transparent;color:var(--encre);border:2px dashed var(--encre);min-height:44px;padding:6px;font-size:16px}
 .frise button[aria-pressed=true]{background:var(--encre);color:#fff;border-style:solid}
-.pari{display:flex;gap:12px;align-items:center;background:var(--carte);border-radius:14px;padding:12px 14px;cursor:pointer}
-.pari input{width:24px;height:24px;flex:none;accent-color:var(--encre)}
 .revele{color:#fff;border-radius:24px;padding:26px 20px;text-align:center;display:grid;gap:8px}
 .revele .an{font-size:clamp(46px,15vw,76px);font-weight:900;line-height:1}
 .revele .an.long{font-size:clamp(34px,10vw,50px)}
 .revele strong{font-size:24px;line-height:1.15}
 .verdict{font-size:26px;font-weight:900;line-height:1.1;text-align:center}
-.bas{margin-top:auto;display:grid;gap:10px}
+.bas{margin-top:auto;display:grid;gap:8px;position:sticky;bottom:0;background:var(--jaune);padding:10px 0 max(12px,env(safe-area-inset-bottom));z-index:1}
+button small,.choix small{display:block;font-weight:400;font-size:14px}
+.six{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+.choix.six span{align-content:center;min-height:58px}
+.pris{border:2px solid var(--encre);border-radius:14px;min-height:44px;display:grid;place-items:center;font-weight:700}
 details{background:var(--carte);border-radius:14px;padding:4px 16px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 details ol,details ul{padding:0 0 12px 20px}
@@ -250,55 +246,42 @@ const SONGS = [
 ];
 
 const NOMS = {FR: 'France', MU: 'Maurice', EN: 'Anglophone'};
-const DEFIS = [
-  ['Ravanne', 'Tapez un rythme de séga sur la table pendant 15 secondes, sans vous arrêter.'],
-  ['Séga', 'Dansez le séga pendant 20 secondes, les pieds glissés au sol.'],
-  ['Fredonne', "Une personne fredonne une chanson mauricienne. Son équipe a 30 secondes pour la trouver."],
-  ['Fredonne', "Une personne fredonne une chanson française. Son équipe a 30 secondes pour la trouver."],
-  ['Fredonne', "Une personne fredonne une chanson en anglais. Son équipe a 30 secondes pour la trouver."],
-  ['Traduis', 'En français : « Ki manyer ? »', 'Comment ça va ?'],
-  ['Traduis', 'En français : « Mo kontan twa »', "Je t'aime"],
-  ['Traduis', 'En créole mauricien : « Merci beaucoup »', 'Mersi boukou'],
-  ['Cite', 'Citez 3 artistes mauriciens en 20 secondes.'],
-  ['Cite', 'Citez 4 chansons avec un prénom dans le titre en 30 secondes.'],
-  ['Mime', "Une personne mime un chanteur ou une chanteuse. Son équipe a 30 secondes pour trouver."],
-  ['Suite', "Chantez la suite d'un refrain lancé par l'équipe adverse."],
-  ['Duo', 'À deux, chantez un refrain en vous répondant, une ligne chacun.'],
-  ['Accent', "Chantez un refrain français avec l'accent anglais."]
-];
-const CLE = 'zistwar-sanson';
+const BUT = 10, JETONS = 2, MAX = 5, PRIX = 3;
+const PERIODES = [['Toutes', 0, 9999], ['Avant 1990', 0, 1989], ['Avant 2000', 0, 1999], ['Depuis 1980', 1980, 9999], ['Depuis 2000', 2000, 9999], ['Depuis 2010', 2010, 9999]];
+const CLE = 'zistwar-lamizik';
 const PAR_ID = new Map(SONGS.map(s => [s[1], {o: s[0], id: s[1], t: s[2], a: s[3], lo: s[4], hi: s[5], n: s[6]}]));
 const jeu = document.getElementById('jeu');
 const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const hasard = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 
 let S = neuf();
-function neuf() { return {ecran: 'accueil', nb: 2, noms: ['Équipe 1', 'Équipe 2', 'Équipe 3', 'Équipe 4'], but: 4, depuis: 0}; }
+function neuf() { return {ecran: 'accueil', nb: 2, noms: ['Équipe 1', 'Équipe 2', 'Équipe 3', 'Équipe 4'], per: 0}; }
 
-// Une chanson mauricienne peut couvrir plusieurs années : on accepte toute place compatible.
+// Une vieille chanson peut couvrir plusieurs années : on accepte toute place compatible.
 const annees = c => c.lo === c.hi ? '' + c.lo : c.hi - c.lo === 9 ? 'années ' + c.lo : c.lo + '-' + c.hi;
 const bienPlace = (ids, c, p) => ids.every((id, i) => { const x = PAR_ID.get(id); return i < p ? x.lo <= c.hi : x.hi >= c.lo; });
 const ranger = (ids, id) => [...ids, id].sort((a, b) => { a = PAR_ID.get(a); b = PAR_ID.get(b); return a.lo - b.lo || a.hi - b.hi; });
+const choixPeriode = i => SONGS.filter(s => s[4] >= PERIODES[i][1] && s[5] <= PERIODES[i][2]).map(s => s[1]);
 
-function piocher(o) {
-  if (!S.piles[o].length) {
-    const pris = new Set(S.eq.flatMap(e => e.f[o])); pris.add(S.carte);
-    S.piles[o] = hasard(SONGS.filter(s => s[0] === o && s[5] >= S.depuis && !pris.has(s[1])).map(s => s[1]));
-  }
-  return S.piles[o].pop();
+// Une seule pioche, toutes origines mélangées.
+function piocher() {
+  if (!S.pile.length) { const pris = new Set(S.eq.flatMap(e => e.f)); pris.add(S.carte); S.pile = hasard(choixPeriode(S.per).filter(id => !pris.has(id))); }
+  return S.pile.pop();
 }
 function commencer() {
-  S.eq = []; S.piles = {}; S.carte = 0;
-  for (const o in NOMS) S.piles[o] = hasard(SONGS.filter(s => s[0] === o && s[5] >= S.depuis).map(s => s[1]));
-  for (let i = 0; i < S.nb; i++) S.eq.push({n: S.noms[i].trim() || 'Équipe ' + (i + 1), j: 3, f: {FR: [], MU: [], EN: []}});
-  for (const e of S.eq) for (const o in NOMS) e.f[o].push(piocher(o));
-  S.tour = 0; S.defis = hasard(DEFIS.map((_, i) => i)); S.ecran = 'choix';
+  S.eq = []; S.carte = 0; S.pile = hasard(choixPeriode(S.per)); S.gagnant = null; S.reprise = '';
+  for (let i = 0; i < S.nb; i++) S.eq.push({n: S.noms[i].trim() || 'Équipe ' + (i + 1), j: JETONS, f: [piocher()]});
+  S.tour = 0; nouvelle();
 }
-const fini = e => Object.values(e.f).every(l => l.length >= S.but);
-function suivant() {
-  stop(); S.tour = (S.tour + 1) % S.eq.length;
-  S.ecran = S.tour === 0 && S.eq.some(fini) ? 'fin' : 'choix';
-  if (S.ecran === 'choix' && fini(S.eq[S.tour])) return suivant();
+function nouvelle() { S.carte = piocher(); S.place = S.rival = S.place2 = S.pour = null; S.annonce = false; S.ecran = 'ecoute'; mode = mode === 'lien' ? 'lien' : 'attente'; preparer(S.carte); }
+function gagner(i, id) { S.eq[i].f = ranger(S.eq[i].f, id); if (S.eq[i].f.length >= BUT) S.gagnant = i; }
+const rivaux = () => S.eq.map((e, i) => i).filter(i => i !== S.tour && S.eq[i].j > 0);
+function retourner() {
+  const c = PAR_ID.get(S.carte), f = S.eq[S.tour].f;
+  if (bienPlace(f, c, S.place)) S.pour = S.tour;
+  else if (S.rival != null && bienPlace(f, c, S.place2)) S.pour = S.rival;
+  if (S.pour != null) gagner(S.pour, c.id);
+  S.ecran = 'reponse';
 }
 
 /* ---- Son : extrait lu dans la page si le navigateur l'autorise, sinon lien vers Deezer ---- */
@@ -340,9 +323,9 @@ async function preparer(id) {
     const u = await charger(id); if (S.carte !== id) return;
     son.src = u; pret = id; prisA = Date.now(); mode = 'son';
   } catch (e) { if (S.carte !== id) return; mode = 'lien'; }
-  if (S.ecran === 'ecoute') dessiner();
+  if (/ecoute|conteste|rival/.test(S.ecran)) dessiner();
 }
-son.onerror = () => { if (S.ecran === 'ecoute' && pret) { mode = 'lien'; pret = 0; dessiner(); } };
+son.onerror = () => { if (/ecoute|conteste|rival/.test(S.ecran) && pret) { mode = 'lien'; pret = 0; dessiner(); } };
 son.onplaying = masquer;
 son.onplay = son.onpause = son.onended = majSon; son.ontimeupdate = majSon;
 function majSon() {
@@ -368,61 +351,75 @@ const SCENE = `<svg class="scene" viewBox="0 0 800 360" preserveAspectRatio="xMi
 <ellipse cx="408" cy="338" rx="150" ry="14" fill="#dd9f22"/><g transform="translate(290 118) rotate(-8 110 110) scale(1.1)">${PEAU}</g></svg>`;
 
 const long = c => annees(c).length > 5 ? ' long' : '';
-const scores = () => `<div class="scores">${S.eq.map((e, i) => `<div class="${i === S.tour && S.ecran !== 'fin' ? 'actif' : ''}"><b>${esc(e.n)}</b>${e.j} jeton${e.j > 1 ? 's' : ''}<br>${Object.values(e.f).reduce((n, l) => n + Math.min(l.length, S.but), 0)} / ${S.but * 3} cartes</div>`).join('')}</div>`;
-const radio = (nom, val, choix) => `<div class="choix">${choix.map(([v, t]) => `<label><input type="radio" id="${nom}-${v}" name="${nom}" value="${v}"${v === val ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+const jetons = n => n + ' jeton' + (n > 1 ? 's' : '');
+const nom = i => esc(S.eq[i].n);
+const scores = () => `<div class="scores">${S.eq.map((e, i) => `<div class="${i === S.tour && S.gagnant == null ? 'actif' : ''}"><b>${esc(e.n)}</b>${e.f.length} / ${BUT} cartes<br>${jetons(e.j)}</div>`).join('')}</div>`;
+const radio = (id, val, choix, cl) => `<div class="choix ${cl || ''}">${choix.map(([v, t]) => `<label><input type="radio" id="${id}-${v}" name="${id}" value="${v}"${v === val ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
 const carte = c => `<div class="revele ${c.o}"><span>${NOMS[c.o]}</span><div class="an${long(c)}">${annees(c)}</div><strong>${esc(c.t)}</strong><span>${esc(c.a)}${c.n ? '<br>' + esc(c.n) : ''}</span></div>`;
 const ligne = id => { const c = PAR_ID.get(id); return `<div class="${c.o}"><b class="${long(c).trim()}">${annees(c)}</b><span>${esc(c.t)}, ${esc(c.a)}</span></div>`; };
-const REGLES = () => `<details><summary>Règles du jeu</summary><ol><li>Votre équipe choisit France, Maurice ou Anglophone.</li><li>Écoutez l'extrait, puis placez la chanson dans votre frise, de la plus ancienne à la plus récente.</li><li>Bien placée, la carte est gagnée. Mal placée, elle est perdue, sauf si vous payez 1 jeton et réussissez un défi.</li><li>Avant de valider, vous pouvez parier 1 jeton sur l'artiste ou le titre, annoncé à voix haute. Juste : vous gagnez 1 jeton. Faux : vous le perdez.</li><li>La première équipe à remplir ses trois frises gagne, une fois le tour de table terminé. En cas d'égalité, les jetons départagent.</li></ol><p style="padding-bottom:12px">Certaines vieilles chansons mauriciennes n'ont pas de date précise. Le jeu accepte alors toute place possible.</p></details>`;
+const lecteur = () => mode === 'lien'
+  ? `<div class="note"><strong>L'équipe adverse prend le téléphone.</strong> Elle ouvre l'extrait et cache l'écran, car le titre s'affiche. Le son sort aussi sur l'enceinte Bluetooth. Puis elle revient ici.</div><a class="bouton" id="lien" target="_blank" rel="noopener" href="https://widget.deezer.com/widget/dark/track/${S.carte}">Ouvrir l'extrait</a>`
+  : `<button class="tambour" id="tambour" data-a="son" aria-label="Écouter l'extrait"${mode === 'son' ? '' : ' disabled'}>${RAVANNE}</button>${mode === 'son' ? '' : '<p style="text-align:center">Chargement de l\'extrait...</p>'}`;
+// La frise avec ses emplacements ; "pris" est la place déjà choisie par l'équipe dont c'est le tour.
+const frise = (choisi, pris) => { const f = S.eq[S.tour].f;
+  const fente = i => i === pris ? `<p class="pris">Place de ${nom(S.tour)}</p>` : `<button data-a="place" data-v="${i}" aria-pressed="${choisi === i}">${choisi === i ? 'Votre choix' : i === 0 ? 'Avant' : i === f.length ? 'Après' : 'Entre les deux'}</button>`;
+  return `<div class="frise">${f.map((id, i) => fente(i) + ligne(id)).join('') + fente(f.length)}</div>`; };
+const REGLES = () => `<details><summary>Règles du jeu</summary><ol>
+  <li>Chaque équipe démarre avec 1 carte dans sa frise et ${JETONS} jetons.</li>
+  <li>À votre tour, écoutez l'extrait tiré au hasard et placez-le dans votre frise, de la chanson la plus ancienne à la plus récente. Même année : les deux côtés sont bons.</li>
+  <li>Bien placée, la carte est à vous. Mal placée, elle est perdue.</li>
+  <li><strong>Gagner un jeton :</strong> annoncez l'artiste et le titre avant de retourner la carte. Si les deux sont justes, vous gagnez 1 jeton, même si la carte est mal placée. Maximum ${MAX} jetons.</li>
+  <li><strong>Contester (1 jeton) :</strong> une équipe adverse pense que la place est fausse. Elle en choisit une autre. Si elle a raison, elle prend la carte.</li>
+  <li><strong>Passer (1 jeton) :</strong> changez de chanson.</li>
+  <li><strong>Acheter (${PRIX} jetons) :</strong> recevez une carte déjà bien placée, puis jouez votre tour.</li>
+  <li>La première équipe qui a ${BUT} cartes dans sa frise gagne, et la partie s'arrête aussitôt.</li></ol>
+  <p style="padding-bottom:12px">Certaines vieilles chansons mauriciennes n'ont pas de date précise. Le jeu accepte alors toute place possible.</p></details>`;
 
 const VUES = {
-  accueil: () => `${SCENE}<div><h1>Zistwar Lamizik</h1><p>Écoutez, devinez l'époque, remplissez vos trois frises. ${SONGS.length} chansons de France, de Maurice et du monde anglophone.</p></div>
+  accueil: () => `${SCENE}<div><h1>Zistwar Lamizik</h1><p>Écoutez, devinez l'époque, placez la chanson. La première équipe à ${BUT} cartes gagne.</p></div>
     <fieldset><legend>Combien d'équipes ?</legend>${radio('nb', S.nb, [[2, '2'], [3, '3'], [4, '4']])}</fieldset>
     <div class="noms">${S.noms.slice(0, S.nb).map((n, i) => `<input id="nom${i}" maxlength="16" autocomplete="off" aria-label="Nom de l'équipe ${i + 1}" value="${esc(n)}">`).join('')}</div>
-    <fieldset><legend>Durée</legend>${radio('but', S.but, [[3, 'Courte<br>3 cartes par frise'], [4, 'Normale<br>4 cartes'], [5, 'Longue<br>5 cartes']])}</fieldset>
-    <fieldset><legend>Époques</legend>${radio('depuis', S.depuis, [[0, 'Toutes'], [1980, 'Depuis 1980'], [2000, 'Depuis 2000']])}</fieldset>
+    <fieldset><legend>Période</legend>${radio('per', S.per, PERIODES.map((p, i) => [i, `${p[0]}<small>${choixPeriode(i).length} chansons</small>`]), 'six')}</fieldset>
     <div class="note enceinte"><div><strong>Enceinte Bluetooth</strong><br>Connectez-la dans les réglages Bluetooth du téléphone, puis montez le volume.</div><button class="clair" data-a="tester">Tester le son</button></div>
     <button data-a="jouer">Commencer la partie</button>${S.eq && S.reprise ? '<button class="clair" data-a="reprendre">Reprendre la partie en cours</button>' : ''}${REGLES()}`,
-  choix: () => { const e = S.eq[S.tour]; return `${scores()}<h2>${esc(e.n)}, quelle destination ?</h2>
-    ${Object.entries(NOMS).map(([o, n]) => { const k = e.f[o].length, p = k >= S.but; return `<button class="pile ${o}" data-a="pile" data-v="${o}"${p ? ' disabled' : ''}><strong>${n}</strong><small>${p ? 'Frise complète' : `${k} sur ${S.but} cartes`}</small><span class="points">${Array.from({length: S.but}, (_, i) => `<i${i < k ? ' class="ok"' : ''}></i>`).join('')}</span></button>`; }).join('')}
-    <div class="bas">${REGLES()}<button class="lien" data-a="accueil">Retour à l'accueil</button></div>`; },
-  ecoute: () => { const e = S.eq[S.tour], c = PAR_ID.get(S.carte), f = e.f[c.o];
-    const fente = i => `<button data-a="place" data-v="${i}" aria-pressed="${S.place === i}">${S.place === i ? 'Votre choix' : i === 0 ? 'Avant' : i === f.length ? 'Après' : 'Entre les deux'}</button>`;
-    return `${scores()}${mode === 'lien'
-      ? `<div class="note"><strong>L'équipe adverse prend le téléphone.</strong> Elle ouvre l'extrait et cache l'écran, car le titre s'affiche. Le son sort aussi sur l'enceinte Bluetooth. Puis elle revient ici.</div><a class="bouton ${c.o}" id="lien" target="_blank" rel="noopener" href="https://widget.deezer.com/widget/dark/track/${c.id}">Ouvrir l'extrait</a>`
-      : `<button class="tambour" id="tambour" data-a="son" aria-label="Écouter l'extrait"${mode === 'son' ? '' : ' disabled'}>${RAVANNE}</button>${mode === 'son' ? '' : '<p style="text-align:center">Chargement de l\'extrait...</p>'}`}
-    <h2>Où la placer ?</h2><div class="frise">${f.map((id, i) => fente(i) + ligne(id)).join('') + fente(f.length)}</div>
-    <label class="pari"><input type="checkbox" id="pari"${S.pari ? ' checked' : ''}${e.j ? '' : ' disabled'}><span>${e.j ? "Parier 1 jeton : on annonce l'artiste ou le titre" : 'Plus de jeton pour parier'}</span></label>
-    <div class="bas"><button data-a="valider"${S.place == null ? ' disabled' : ''}>Valider la place</button><button class="lien" data-a="changer">Changer de chanson</button></div>`; },
-  reponse: () => { const e = S.eq[S.tour], c = PAR_ID.get(S.carte); return `${scores()}<p class="verdict">${S.juste ? 'Bien placée !' : S.sauve ? 'Défi réussi, carte gardée !' : 'Raté, mal placée'}</p>${carte(c)}
-    ${S.pari ? `<div class="note"><strong>Et le pari ?</strong> L'artiste ou le titre annoncé était-il juste ?</div><div class="duo"><button data-a="pari" data-v="1">Oui, +1 jeton</button><button class="clair" data-a="pari" data-v="0">Non, -1 jeton</button></div>`
-      : `<div class="bas">${!S.juste && !S.sauve && !S.tente && e.j ? '<button data-a="defi">Tenter un défi pour 1 jeton</button>' : ''}<button class="${!S.juste && !S.sauve && !S.tente && e.j ? 'clair' : ''}" data-a="suite">Équipe suivante</button></div>`}`; },
-  defi: () => { const d = DEFIS[S.defi]; return `${scores()}<h2>Défi : ${d[0].toLowerCase()}</h2><div class="note" style="font-size:20px">${d[1]}</div>${d[2] ? `<details><summary>Voir la réponse (équipe adverse)</summary><p style="padding-bottom:12px">${d[2]}</p></details>` : ''}<p>L'équipe adverse juge.</p><div class="duo"><button data-a="juge" data-v="1">Réussi</button><button class="clair" data-a="juge" data-v="0">Raté</button></div>`; },
-  fin: () => { const g = S.eq.filter(fini), m = Math.max(...g.map(e => e.j)), v = g.filter(e => e.j === m); return `${SCENE}<h1>${v.length > 1 ? 'Égalité : ' : 'Bravo '}${v.map(e => esc(e.n)).join(' et ')} !</h1>${scores()}<button data-a="jouer">Rejouer avec les mêmes équipes</button><button class="lien" data-a="accueil">Changer les réglages</button>
-    ${v.map(e => `<h3>Les frises de ${esc(e.n)}</h3><div class="frise">${Object.values(e.f).flat().map(ligne).join('')}</div>`).join('')}`; }
+  ecoute: () => { const e = S.eq[S.tour]; return `${scores()}<h2>${esc(e.n)}, à vous !</h2>${lecteur()}
+    <p>Placez la chanson dans votre frise. Annoncez l'artiste et le titre pour tenter de gagner un jeton.</p>${frise(S.place)}
+    <div class="duo"><button class="clair" data-a="passer"${e.j ? '' : ' disabled'}>Passer<small>1 jeton</small></button><button class="clair" data-a="acheter"${e.j >= PRIX ? '' : ' disabled'}>Acheter une carte<small>${PRIX} jetons</small></button></div>
+    ${REGLES()}<div class="duo"><button class="lien" data-a="panne">L'extrait ne marche pas</button><button class="lien" data-a="accueil">Quitter</button></div>
+    <div class="bas"><button data-a="valider"${S.place == null ? ' disabled' : ''}>${S.place == null ? 'Choisissez une place' : 'Valider la place'}</button></div>`; },
+  conteste: () => `${scores()}<h2>Quelqu'un conteste ?</h2>${lecteur()}<p>${nom(S.tour)} a choisi sa place. Une autre équipe peut miser 1 jeton sur une place différente et prendre la carte.</p>${frise(-1, S.place).replace(/<button data-a="place"[^]*?<\/button>/g, '')}
+    <div class="bas">${rivaux().map(i => `<button class="clair" data-a="rival" data-v="${i}">${nom(i)} conteste<small>1 jeton</small></button>`).join('')}<button data-a="retourner">Personne, retourner la carte</button></div>`,
+  rival: () => `${scores()}<h2>${nom(S.rival)}, où la placez-vous ?</h2>${lecteur()}${frise(S.place2, S.place)}
+    <div class="bas"><button data-a="valider2"${S.place2 == null ? ' disabled' : ''}>${S.place2 == null ? 'Choisissez une place' : 'Miser 1 jeton et retourner la carte'}</button><button class="lien" data-a="renoncer">Finalement non</button></div>`,
+  reponse: () => { const e = S.eq[S.tour], c = PAR_ID.get(S.carte); return `${scores()}<p class="verdict">${S.pour === S.tour ? 'Bien placée !' : S.pour != null ? `${nom(S.pour)} prend la carte !` : 'Raté, carte perdue'}</p>${carte(c)}
+    <div class="bas">${S.annonce ? `<p class="note">${nom(S.tour)} gagne 1 jeton.</p>` : e.j < MAX && S.gagnant == null ? `<button class="clair" data-a="annonce">Artiste et titre justes : +1 jeton<small>pour ${nom(S.tour)}</small></button>` : ''}<button data-a="suite">${S.gagnant != null ? 'Voir le résultat' : 'Équipe suivante'}</button></div>`; },
+  achat: () => `${scores()}<p class="verdict">Carte achetée !</p>${carte(PAR_ID.get(S.achetee))}<p>Elle est déjà rangée dans la frise de ${nom(S.tour)}.</p><div class="bas"><button data-a="apresAchat">${S.gagnant != null ? 'Voir le résultat' : 'Jouer le tour'}</button></div>`,
+  fin: () => `${SCENE}<h1>Bravo ${nom(S.gagnant)} !</h1>${scores()}<button data-a="jouer">Rejouer avec les mêmes équipes</button><button class="lien" data-a="accueil">Changer les réglages</button>
+    <h3>La frise de ${nom(S.gagnant)}</h3><div class="frise">${S.eq[S.gagnant].f.map(ligne).join('')}</div>`
 };
 
 const ACTIONS = {
   jouer() { commencer(); eveiller(); },
   tester() { testSon(); },
-  reprendre() { S.ecran = S.reprise; S.reprise = ''; if (S.ecran === 'ecoute') preparer(S.carte); },
+  reprendre() { S.ecran = S.reprise; S.reprise = ''; if (/ecoute|conteste|rival/.test(S.ecran)) preparer(S.carte); eveiller(); },
   accueil() { stop(); S.reprise = S.ecran === 'fin' ? '' : S.ecran; S.ecran = 'accueil'; },
-  pile(o) { S.carte = piocher(o); S.place = null; S.pari = S.juste = S.sauve = S.tente = false; S.ecran = 'ecoute'; mode = mode === 'lien' ? 'lien' : 'attente'; preparer(S.carte); },
-  changer() { ACTIONS.pile(PAR_ID.get(S.carte).o); },
   async son() {
     if (!son.paused) return son.pause();
     if (Date.now() - prisA > 6e5) await preparer(S.carte);
     son.play().catch(() => {});
   },
-  place(i) { S.place = +i; },
-  valider() {
-    const e = S.eq[S.tour], c = PAR_ID.get(S.carte); if (S.place == null) return;
-    S.juste = bienPlace(e.f[c.o], c, S.place); if (S.juste) e.f[c.o] = ranger(e.f[c.o], c.id);
-    S.ecran = 'reponse';
-  },
-  pari(v) { S.eq[S.tour].j += +v ? 1 : -1; S.pari = false; },
-  defi() { S.eq[S.tour].j--; S.tente = true; if (!S.defis.length) S.defis = hasard(DEFIS.map((_, i) => i)); S.defi = S.defis.pop(); S.ecran = 'defi'; },
-  juge(v) { if (+v) { const c = PAR_ID.get(S.carte), e = S.eq[S.tour]; S.sauve = true; e.f[c.o] = ranger(e.f[c.o], c.id); } S.ecran = 'reponse'; },
-  suite() { suivant(); }
+  place(i) { if (S.ecran === 'rival') S.place2 = +i; else S.place = +i; },
+  passer() { const e = S.eq[S.tour]; if (!e.j) return; e.j--; nouvelle(); },
+  panne() { nouvelle(); },
+  acheter() { const e = S.eq[S.tour]; if (e.j < PRIX) return; stop(); e.j -= PRIX; S.place = null; S.achetee = piocher(); gagner(S.tour, S.achetee); S.ecran = 'achat'; },
+  apresAchat() { S.ecran = S.gagnant != null ? 'fin' : 'ecoute'; if (S.ecran === 'ecoute') preparer(S.carte); },
+  valider() { if (S.place == null) return; if (rivaux().length) S.ecran = 'conteste'; else retourner(); },
+  rival(i) { S.rival = +i; S.place2 = null; S.ecran = 'rival'; },
+  renoncer() { S.rival = S.place2 = null; S.ecran = 'conteste'; },
+  valider2() { if (S.place2 == null) return; S.eq[S.rival].j--; retourner(); },
+  retourner() { retourner(); },
+  annonce() { const e = S.eq[S.tour]; if (S.annonce || e.j >= MAX) return; e.j++; S.annonce = true; },
+  suite() { stop(); if (S.gagnant != null) { S.ecran = 'fin'; return; } S.tour = (S.tour + 1) % S.eq.length; nouvelle(); }
 };
 let vu = '';
 function dessiner() {
@@ -443,11 +440,12 @@ jeu.addEventListener('input', ev => {
   else if (i.type === 'radio') { S[i.name] = +i.value; if (i.name === 'nb') return dessiner(); }
   garder();
 });
-function valide(d) { return d && VUES[d.ecran] && Array.isArray(d.noms) && (!d.eq || (d.eq.every(e => Object.values(e.f).flat().every(id => PAR_ID.has(id))) && (!d.carte || PAR_ID.has(d.carte)))); }
+function valide(d) { return d && VUES[d.ecran] && Array.isArray(d.noms) && PERIODES[d.per] && (!d.eq || (Array.isArray(d.pile) && d.eq.every(e => Array.isArray(e.f) && e.f.every(id => PAR_ID.has(id))) && PAR_ID.has(d.carte))); }
 function demarrer(d) {
   if (!valide(d)) { try { d = JSON.parse(localStorage.getItem(CLE)); } catch (e) { d = null; } }
   if (valide(d)) S = d;
-  if (S.ecran === 'ecoute') preparer(S.carte);
+  else try { const v = JSON.parse(localStorage.getItem('zistwar-sanson')); if (v && v.noms) S.noms = v.noms; } catch (e) {} // noms d'équipe de l'ancienne version
+  if (/ecoute|conteste|rival/.test(S.ecran)) preparer(S.carte);
   dessiner();
 }
 const chaud = window.claude?.hot;
