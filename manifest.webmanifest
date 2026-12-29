@@ -1,0 +1,16 @@
+{
+ "name": "Zistwar Lamizik",
+ "short_name": "Zistwar",
+ "lang": "fr",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#ffc93c",
+ "theme_color": "#f4694a",
+ "icons": [
+  {
+   "src": "icone.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

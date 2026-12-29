@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Zistwar Lamizik</title>
+<meta name="claude:search" content="Jeu musical de soirée en français, à jouer à plusieurs équipes sur un seul téléphone. On écoute un extrait et on place la chanson dans une frise du temps. Trois frises par équipe : France, Maurice, anglophone. Jetons, paris et défis. Décor de lagon jaune, bleu et rouge avec une ravanne. Blind test, quiz musical, jeu de chronologie. Un bouton teste le son sur une enceinte Bluetooth.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4694a">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zistwar">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{--jaune:#ffc93c;--encre:#1b1a3d;--FR:#2340a8;--MU:#c92a24;--EN:#0b7355;--carte:#fffdf6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--jaune);color:var(--encre);color-scheme:light;font:16px/1.5 Rubik,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{max-width:620px;min-height:100%;margin:auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:16px}
+h1,h2,p,ol,ul{margin:0}
+h1{font-size:clamp(38px,11vw,52px);font-weight:900;line-height:1;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:900;line-height:1.1}
+h3{margin:0;font-size:18px;line-height:1.2}
+.scene{display:block;width:100vw;margin:-16px calc(50% - 50vw) 0;height:min(44vh,360px)}
+button,.bouton{font:700 17px/1.2 Rubik,"Trebuchet MS",sans-serif;color:#fff;background:var(--encre);border:0;border-radius:14px;min-height:52px;padding:12px 18px;cursor:pointer;text-align:center;text-decoration:none;display:grid;place-items:center;width:100%}
+button.clair{background:var(--carte);color:var(--encre)}
+button.lien{background:none;color:var(--encre);text-decoration:underline;font-weight:500;font-size:16px;min-height:44px;padding:6px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--encre)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset{border:0;margin:0;padding:0}
+legend,label.titre{font-weight:700;padding:0;margin-bottom:6px;display:block}
+.choix{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.choix label{position:relative;display:block}
+.choix input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choix span{display:grid;place-items:center;text-align:center;min-height:48px;padding:6px;border-radius:12px;background:var(--carte);font-weight:500;line-height:1.2}
+.choix input:checked+span{background:var(--encre);color:#fff}
+.choix input:focus-visible+span{outline:3px solid #fff;box-shadow:0 0 0 6px var(--encre)}
+.noms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.noms input{font:500 16px Rubik,sans-serif;color:var(--encre);width:100%;min-height:48px;border:2px solid var(--encre);border-radius:12px;padding:0 12px;background:var(--carte)}
+.scores{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.scores div{background:#ffe08a;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.35}
+.scores .actif{background:var(--encre);color:#fff}
+.scores b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.pile{display:grid;place-items:center start;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:4px 12px;padding:16px 18px;border-radius:18px;min-height:92px}
+.pile strong{font-size:24px;font-weight:900}
+.pile small{font-size:15px;font-weight:500;grid-column:1}
+.points{display:flex;gap:6px;grid-row:1/3;grid-column:2}
+.points i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+.points i.ok{background:#fff}
+.FR{background:var(--FR)}.MU{background:var(--MU)}.EN{background:var(--EN)}
+.tambour{background:none;padding:0;width:min(62vw,250px);aspect-ratio:1;margin:auto;border-radius:50%;min-height:0;color:var(--encre)}
+.tambour svg{width:100%;height:100%;display:block;overflow:visible}
+.joue .peau{animation:frappe .5s ease-out infinite;transform-origin:100px 100px}
+@keyframes frappe{0%{transform:scale(.965)}40%{transform:scale(1)}}
+.note{background:#ffe08a;border-radius:14px;padding:12px 14px}
+.enceinte{display:grid;gap:10px}
+.frise{display:flex;flex-direction:column;gap:6px}
+.frise>div{display:grid;grid-template-columns:5.6em 1fr;gap:10px;align-items:center;color:#fff;border-radius:14px;padding:10px 14px;line-height:1.25}
+.frise b{font-size:20px;font-weight:900}
+.frise .long{font-size:15px}
+.frise button{background:transparent;color:var(--encre);border:2px dashed var(--encre);min-height:44px;padding:6px;font-size:16px}
+.frise button[aria-pressed=true]{background:var(--encre);color:#fff;border-style:solid}
+.pari{display:flex;gap:12px;align-items:center;background:var(--carte);border-radius:14px;padding:12px 14px;cursor:pointer}
+.pari input{width:24px;height:24px;flex:none;accent-color:var(--encre)}
+.revele{color:#fff;border-radius:24px;padding:26px 20px;text-align:center;display:grid;gap:8px}
+.revele .an{font-size:clamp(46px,15vw,76px);font-weight:900;line-height:1}
+.revele .an.long{font-size:clamp(34px,10vw,50px)}
+.revele strong{font-size:24px;line-height:1.15}
+.verdict{font-size:26px;font-weight:900;line-height:1.1;text-align:center}
+.bas{margin-top:auto;display:grid;gap:10px}
+details{background:var(--carte);border-radius:14px;padding:4px 16px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details ol,details ul{padding:0 0 12px 20px}
+details li{margin-bottom:6px}
+.fin{font-size:15px}
+@media(prefers-reduced-motion:reduce){.joue .peau{animation:none}}
+</style>
+</head>
+<body>
+<main id="jeu" aria-live="polite"></main>
+<script>
+{
+// [origine, identifiant Deezer, titre, artiste, première année possible, dernière année possible, précision]
+const SONGS = [
+  ["FR", 417195942, "La mer", "Charles Trenet", 1946, 1946, ""],
+  ["FR", 3129926, "La vie en rose", "Édith Piaf", 1947, 1947, ""],
+  ["FR", 2296855, "Ne me quitte pas", "Jacques Brel", 1959, 1959, ""],
+  ["FR", 3129954, "Non, je ne regrette rien", "Édith Piaf", 1960, 1960, ""],
+  ["FR", 540002, "Tous les garçons et les filles", "Françoise Hardy", 1962, 1962, ""],
+  ["FR", 639971642, "Poupée de cire, poupée de son", "France Gall", 1965, 1965, ""],
+  ["FR", 3413187, "La bohème", "Charles Aznavour", 1965, 1965, ""],
+  ["FR", 561685, "Les Champs-Élysées", "Joe Dassin", 1969, 1969, ""],
+  ["FR", 3786034662, "Une belle histoire", "Michel Fugain", 1972, 1972, ""],
+  ["FR", 1165845, "Il venait d'avoir 18 ans", "Dalida", 1973, 1973, ""],
+  ["FR", 77127068, "Ça plane pour moi", "Plastic Bertrand", 1977, 1977, ""],
+  ["FR", 793115, "Alexandrie Alexandra", "Claude François", 1977, 1977, ""],
+  ["FR", 882920, "Les lacs du Connemara", "Michel Sardou", 1981, 1981, ""],
+  ["FR", 7120489, "Quand la musique est bonne", "Jean-Jacques Goldman", 1982, 1982, ""],
+  ["FR", 3256025, "Un autre monde", "Téléphone", 1984, 1984, ""],
+  ["FR", 135944332, "Zouk-la sé sèl médikaman nou ni", "Kassav'", 1984, 1984, ""],
+  ["FR", 290383, "Voyage voyage", "Desireless", 1986, 1986, ""],
+  ["FR", 2202840, "Joe le taxi", "Vanessa Paradis", 1987, 1987, ""],
+  ["FR", 600876, "Casser la voix", "Patrick Bruel", 1989, 1989, ""],
+  ["FR", 13163980, "Pour que tu m'aimes encore", "Céline Dion", 1995, 1995, ""],
+  ["FR", 921886, "Aïcha", "Khaled", 1996, 1996, ""],
+  ["FR", 3062788, "La tribu de Dana", "Manau", 1998, 1998, ""],
+  ["FR", 506372122, "Moi... Lolita", "Alizée", 2000, 2000, ""],
+  ["FR", 614693, "Dernière danse", "Kyo", 2003, 2003, ""],
+  ["FR", 3437034, "La boulette", "Diam's", 2006, 2006, ""],
+  ["FR", 5411298, "Alors on danse", "Stromae", 2009, 2009, ""],
+  ["FR", 17199784, "Je veux", "Zaz", 2010, 2010, ""],
+  ["FR", 74427067, "Dernière danse", "Indila", 2013, 2013, ""],
+  ["FR", 72717420, "Bella", "Gims", 2013, 2013, ""],
+  ["FR", 576851222, "Djadja", "Aya Nakamura", 2018, 2018, ""],
+  ["MU", 117679944, "Soul Sok Séga", "Ti L'Afrique", 1970, 1979, ""],
+  ["MU", 117679954, "Bonom Chinois", "Claudio", 1970, 1979, ""],
+  ["MU", 117679968, "Elida", "Michel Legris", 1970, 1979, ""],
+  ["MU", 117679946, "Mademoiselle", "Jean-Claude", 1970, 1979, ""],
+  ["MU", 117679948, "Eliza", "Georgie Joe", 1970, 1979, ""],
+  ["MU", 117679950, "Manuel Bitor", "John Kenneth Nelson", 1970, 1979, ""],
+  ["MU", 117679956, "Séga Lenoir", "Les Stardust", 1970, 1979, ""],
+  ["MU", 797070732, "A cause sa cyclone la", "Serge Lebrasse", 1970, 1979, ""],
+  ["MU", 3259225241, "Krapo Kriyé", "Grup Latanier", 1981, 1981, ""],
+  ["MU", 46040581, "Pilé pilé", "Jean-Claude Gaspard", 1984, 1984, ""],
+  ["MU", 3256994471, "Ti Bato", "Grup Latanier", 1985, 1985, ""],
+  ["MU", 46040511, "Fiesta mauricienne", "Jean-Claude Gaspard", 1986, 1986, ""],
+  ["MU", 3808219292, "Anita", "Ti Frère", 1980, 1989, "enregistrée en 1989"],
+  ["MU", 3808219212, "Charlie O", "Ti Frère", 1980, 1989, "enregistrée en 1989"],
+  ["MU", 93909616, "Ala li la", "Denis Azor", 1990, 1991, ""],
+  ["MU", 3500975521, "Simé la lumière", "Kaya", 1992, 1993, ""],
+  ["MU", 16822835, "Séparation", "Cassiya", 1993, 1993, ""],
+  ["MU", 16822842, "Rêve nou ancêtre", "Cassiya", 1993, 1993, ""],
+  ["MU", 16822888, "Marlène", "Cassiya", 1994, 1996, ""],
+  ["MU", 855793202, "Zoli simé", "Menwar", 1998, 1998, ""],
+  ["MU", 1731508267, "Panik Dan Baz", "Otentikk Street Brothers", 2000, 2001, ""],
+  ["MU", 1567170962, "La Parance", "Blakkayo", 2003, 2003, ""],
+  ["MU", 11369356, "Toulezour Mo Dir Li", "Otentikk Street Brothers", 2004, 2007, ""],
+  ["MU", 61138111, "Tik tiké", "Laura Beg", 2011, 2012, ""],
+  ["MU", 62534175, "Li tourné", "Alain Ramanisum", 2012, 2012, ""],
+  ["MU", 61613027, "Bat séga", "Alain Ramanisum", 2012, 2012, ""],
+  ["MU", 78507261, "Mon ti kèr", "Laura Beg", 2014, 2014, ""],
+  ["MU", 114310360, "Di pain griyé", "Désiré François", 2015, 2015, ""],
+  ["MU", 1260152202, "Mo Solo", "Blakkayo", 2021, 2021, ""],
+  ["MU", 3012382811, "Ingra", "Jason Heerah", 2024, 2024, ""],
+  ["FR", 605642462, "Pas là", "Vianney", 2014, 2014, ""],
+  ["FR", 98356864, "Andalouse", "Kendji Girac", 2014, 2014, ""],
+  ["FR", 429974992, "Reine", "Dadju", 2017, 2017, ""],
+  ["FR", 471973842, "La grenade", "Clara Luciani", 2018, 2018, ""],
+  ["FR", 546875572, "Balance ton quoi", "Angèle", 2018, 2018, ""],
+  ["FR", 671512142, "VersuS", "Vitaa et Slimane", 2019, 2019, ""],
+  ["FR", 1049999812, "Bande organisée", "Jul, SCH, Naps...", 2020, 2020, ""],
+  ["FR", 1490343272, "Le dernier jour du disco", "Juliette Armanet", 2021, 2021, ""],
+  ["FR", 1614510332, "L'enfer", "Stromae", 2022, 2022, ""],
+  ["FR", 1682630947, "Popcorn salé", "Santa", 2022, 2022, ""],
+  ["FR", 2206500507, "La symphonie des éclairs", "Zaho de Sagazan", 2023, 2023, ""],
+  ["FR", 2530801451, "Mon amour", "Slimane", 2023, 2023, ""],
+  ["FR", 2787705082, "Ceux qu'on était", "Pierre Garnier", 2024, 2024, ""],
+  ["FR", 2781673612, "Spider", "Gims et Dystinct", 2024, 2024, ""],
+  ["FR", 3045169941, "Ciel", "Gims", 2024, 2024, ""],
+  ["FR", 2840804052, "Summer Body", "Helena", 2024, 2024, ""],
+  ["FR", 3005445881, "Kongolese sous BBL", "Theodora", 2024, 2024, ""],
+  ["FR", 3242688291, "Ninao", "Gims", 2025, 2025, ""],
+  ["FR", 3278611801, "Maman", "Louane", 2025, 2025, ""],
+  ["FR", 3558373981, "Melodrama", "Disiz et Theodora", 2025, 2025, ""],
+  ["FR", 4048535471, "Tchiki", "Aya Nakamura", 2026, 2026, ""],
+  ["FR", 4155445532, "Vive la monnaie", "Gims", 2026, 2026, ""],
+  ["FR", 4160528852, "D'or et d'étain", "Vianney", 2026, 2026, ""],
+  ["FR", 4059400101, "Mélo décalé", "Tiakola", 2026, 2026, ""],
+  ["MU", 3256994511, "Lapriyer", "Grup Latanier", 1985, 1985, ""],
+  ["MU", 3500975561, "Bizin lévé", "Kaya", 1992, 1993, ""],
+  ["MU", 3168318701, "Sakenn so valer", "Linzy Bacbotte", 2003, 2003, ""],
+  ["MU", 126620211, "Mo lam", "Hans Nayna", 2016, 2016, ""],
+  ["MU", 1355895412, "Laglwar", "The Prophecy", 2018, 2018, ""],
+  ["MU", 553138232, "Ti madame la", "Désiré François", 2018, 2018, ""],
+  ["MU", 813668002, "Zizman", "Jason Heerah", 2019, 2019, ""],
+  ["MU", 1625346862, "Madame Marga", "Alain Ramanisum", 2021, 2021, ""],
+  ["MU", 1633280982, "Le defo", "Blakkayo", 2022, 2022, ""],
+  ["MU", 1701327147, "Mo pena ni larzan ni lor", "Bruno Raya", 2022, 2022, ""],
+  ["MU", 1830504517, "Enn lot kuma mwa", "Laura Beg", 2022, 2022, ""],
+  ["MU", 1831969057, "Tann mwa byen", "Alain Ramanisum", 2022, 2022, ""],
+  ["MU", 2511809181, "Lorizon", "Annega", 2023, 2023, ""],
+  ["MU", 2682403842, "Losean", "Annega", 2024, 2024, ""],
+  ["MU", 2741864861, "Lev li lao", "Laura Beg", 2024, 2024, ""],
+  ["MU", 2781464002, "Kisan la po eli", "Désiré François", 2024, 2024, ""],
+  ["MU", 3023882331, "Lespri kominal", "Otentikk Street Brothers", 2024, 2024, ""],
+  ["MU", 3043390901, "Respe", "The Prophecy", 2024, 2024, ""],
+  ["MU", 3457110411, "Leker ti bate", "Linzy Bacbotte", 2025, 2025, ""],
+  ["MU", 3590776452, "Lamur vre", "The Prophecy", 2025, 2025, ""],
+  ["MU", 3626937162, "Vini vini", "Alain Ramanisum", 2025, 2025, ""],
+  ["MU", 3815317302, "Chaleur lamour", "Alain Ramanisum", 2025, 2025, ""],
+  ["MU", 3917536271, "Séga baggolé", "Alain Ramanisum", 2026, 2026, ""],
+  ["MU", 4123711841, "Tima mama", "Alain Ramanisum", 2026, 2026, ""],
+  ["EN", 1164760752, "Jailhouse Rock", "Elvis Presley", 1957, 1957, ""],
+  ["EN", 80728352, "Stand by Me", "Ben E. King", 1961, 1961, ""],
+  ["EN", 904732, "Respect", "Aretha Franklin", 1967, 1967, ""],
+  ["EN", 116348108, "Hey Jude", "The Beatles", 1968, 1968, ""],
+  ["EN", 7193834, "Imagine", "John Lennon", 1971, 1971, ""],
+  ["EN", 4091937401, "Bohemian Rhapsody", "Queen", 1975, 1975, ""],
+  ["EN", 884025, "Dancing Queen", "ABBA", 1976, 1976, ""],
+  ["EN", 427219162, "Stayin' Alive", "Bee Gees", 1977, 1977, ""],
+  ["EN", 725636482, "I Will Survive", "Gloria Gaynor", 1978, 1978, ""],
+  ["EN", 866230932, "Could You Be Loved", "Bob Marley", 1980, 1980, ""],
+  ["EN", 1079668, "Africa", "Toto", 1982, 1982, ""],
+  ["EN", 665714262, "Every Breath You Take", "The Police", 1983, 1983, ""],
+  ["EN", 72194071, "Girls Just Want to Have Fun", "Cyndi Lauper", 1983, 1983, ""],
+  ["EN", 538709362, "I Just Called to Say I Love You", "Stevie Wonder", 1984, 1984, ""],
+  ["EN", 1036586, "Last Christmas", "Wham!", 1984, 1984, ""],
+  ["EN", 538660022, "Livin' on a Prayer", "Bon Jovi", 1986, 1986, ""],
+  ["EN", 59509421, "Bad", "Michael Jackson", 1987, 1987, ""],
+  ["EN", 75981528, "I Wanna Dance with Somebody", "Whitney Houston", 1987, 1987, ""],
+  ["EN", 13791930, "Smells Like Teen Spirit", "Nirvana", 1991, 1991, ""],
+  ["EN", 1584416372, "Gangsta's Paradise", "Coolio", 1995, 1995, ""],
+  ["EN", 3133738, "Wannabe", "Spice Girls", 1996, 1996, ""],
+  ["EN", 129225916, "My Heart Will Go On", "Céline Dion", 1997, 1997, ""],
+  ["EN", 540175, "...Baby One More Time", "Britney Spears", 1998, 1998, ""],
+  ["EN", 13141170, "I Want It That Way", "Backstreet Boys", 1999, 1999, ""],
+  ["EN", 1109731, "Lose Yourself", "Eminem", 2002, 2002, ""],
+  ["EN", 609244, "Crazy in Love", "Beyoncé", 2003, 2003, ""],
+  ["EN", 3389132901, "Hips Don't Lie", "Shakira", 2006, 2006, ""],
+  ["EN", 925106, "Umbrella", "Rihanna", 2007, 2007, ""],
+  ["EN", 2603558, "Poker Face", "Lady Gaga", 2008, 2008, ""],
+  ["EN", 130688210, "I Gotta Feeling", "The Black Eyed Peas", 2009, 2009, ""],
+  ["EN", 8086136, "Someone Like You", "Adele", 2011, 2011, ""],
+  ["EN", 67238735, "Get Lucky", "Daft Punk", 2013, 2013, ""],
+  ["EN", 92734438, "Uptown Funk", "Mark Ronson et Bruno Mars", 2014, 2014, ""],
+  ["EN", 139470659, "Shape of You", "Ed Sheeran", 2017, 2017, ""],
+  ["EN", 655095912, "Bad Guy", "Billie Eilish", 2019, 2019, ""],
+  ["EN", 908604612, "Blinding Lights", "The Weeknd", 2019, 2019, ""],
+  ["EN", 1124841682, "Levitating", "Dua Lipa", 2020, 2020, ""],
+  ["EN", 1378342592, "Drivers License", "Olivia Rodrigo", 2021, 2021, ""],
+  ["EN", 1703487577, "As It Was", "Harry Styles", 2022, 2022, ""],
+  ["EN", 2105158337, "Flowers", "Miley Cyrus", 2023, 2023, ""],
+  ["EN", 2312663495, "Lose Control", "Teddy Swims", 2023, 2023, ""],
+  ["EN", 2704682202, "Beautiful Things", "Benson Boone", 2024, 2024, ""],
+  ["EN", 2743578151, "Espresso", "Sabrina Carpenter", 2024, 2024, ""],
+  ["EN", 2801558052, "Birds of a Feather", "Billie Eilish", 2024, 2024, ""],
+  ["EN", 2947516331, "Die With a Smile", "Lady Gaga et Bruno Mars", 2024, 2024, ""],
+  ["EN", 3050380851, "APT.", "Rosé et Bruno Mars", 2024, 2024, ""],
+  ["EN", 3210709941, "Ordinary", "Alex Warren", 2025, 2025, ""],
+  ["EN", 3412534581, "Golden", "Huntr/x", 2025, 2025, ""],
+  ["EN", 3503857201, "Man I Need", "Olivia Dean", 2025, 2025, ""],
+  ["EN", 3579685431, "The Fate of Ophelia", "Taylor Swift", 2025, 2025, ""],
+  ["EN", 4045817471, "Hate That I Made You Love Me", "Ariana Grande", 2026, 2026, ""],
+  ["EN", 4078104881, "Stupid Song", "Olivia Rodrigo", 2026, 2026, ""],
+  ["EN", 4304169612, "Patient Zero", "Taylor Swift", 2026, 2026, ""],
+  ["EN", 4417978021, "Go Easy", "Dua Lipa", 2026, 2026, ""]
+];
+
+const NOMS = {FR: 'France', MU: 'Maurice', EN: 'Anglophone'};
+const DEFIS = [
+  ['Ravanne', 'Tapez un rythme de séga sur la table pendant 15 secondes, sans vous arrêter.'],
+  ['Séga', 'Dansez le séga pendant 20 secondes, les pieds glissés au sol.'],
+  ['Fredonne', "Une personne fredonne une chanson mauricienne. Son équipe a 30 secondes pour la trouver."],
+  ['Fredonne', "Une personne fredonne une chanson française. Son équipe a 30 secondes pour la trouver."],
+  ['Fredonne', "Une personne fredonne une chanson en anglais. Son équipe a 30 secondes pour la trouver."],
+  ['Traduis', 'En français : « Ki manyer ? »', 'Comment ça va ?'],
+  ['Traduis', 'En français : « Mo kontan twa »', "Je t'aime"],
+  ['Traduis', 'En créole mauricien : « Merci beaucoup »', 'Mersi boukou'],
+  ['Cite', 'Citez 3 artistes mauriciens en 20 secondes.'],
+  ['Cite', 'Citez 4 chansons avec un prénom dans le titre en 30 secondes.'],
+  ['Mime', "Une personne mime un chanteur ou une chanteuse. Son équipe a 30 secondes pour trouver."],
+  ['Suite', "Chantez la suite d'un refrain lancé par l'équipe adverse."],
+  ['Duo', 'À deux, chantez un refrain en vous répondant, une ligne chacun.'],
+  ['Accent', "Chantez un refrain français avec l'accent anglais."]
+];
+const CLE = 'zistwar-sanson';
+const PAR_ID = new Map(SONGS.map(s => [s[1], {o: s[0], id: s[1], t: s[2], a: s[3], lo: s[4], hi: s[5], n: s[6]}]));
+const jeu = document.getElementById('jeu');
+const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const hasard = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+
+let S = neuf();
+function neuf() { return {ecran: 'accueil', nb: 2, noms: ['Équipe 1', 'Équipe 2', 'Équipe 3', 'Équipe 4'], but: 4, depuis: 0}; }
+
+// Une chanson mauricienne peut couvrir plusieurs années : on accepte toute place compatible.
+const annees = c => c.lo === c.hi ? '' + c.lo : c.hi - c.lo === 9 ? 'années ' + c.lo : c.lo + '-' + c.hi;
+const bienPlace = (ids, c, p) => ids.every((id, i) => { const x = PAR_ID.get(id); return i < p ? x.lo <= c.hi : x.hi >= c.lo; });
+const ranger = (ids, id) => [...ids, id].sort((a, b) => { a = PAR_ID.get(a); b = PAR_ID.get(b); return a.lo - b.lo || a.hi - b.hi; });
+
+function piocher(o) {
+  if (!S.piles[o].length) {
+    const pris = new Set(S.eq.flatMap(e => e.f[o])); pris.add(S.carte);
+    S.piles[o] = hasard(SONGS.filter(s => s[0] === o && s[5] >= S.depuis && !pris.has(s[1])).map(s => s[1]));
+  }
+  return S.piles[o].pop();
+}
+function commencer() {
+  S.eq = []; S.piles = {}; S.carte = 0;
+  for (const o in NOMS) S.piles[o] = hasard(SONGS.filter(s => s[0] === o && s[5] >= S.depuis).map(s => s[1]));
+  for (let i = 0; i < S.nb; i++) S.eq.push({n: S.noms[i].trim() || 'Équipe ' + (i + 1), j: 3, f: {FR: [], MU: [], EN: []}});
+  for (const e of S.eq) for (const o in NOMS) e.f[o].push(piocher(o));
+  S.tour = 0; S.defis = hasard(DEFIS.map((_, i) => i)); S.ecran = 'choix';
+}
+const fini = e => Object.values(e.f).every(l => l.length >= S.but);
+function suivant() {
+  stop(); S.tour = (S.tour + 1) % S.eq.length;
+  S.ecran = S.tour === 0 && S.eq.some(fini) ? 'fin' : 'choix';
+  if (S.ecran === 'choix' && fini(S.eq[S.tour])) return suivant();
+}
+
+/* ---- Son : extrait lu dans la page si le navigateur l'autorise, sinon lien vers Deezer ---- */
+const son = new Audio(); son.preload = 'auto';
+let mode = 'attente', pret = 0, prisA = 0, nAppel = 0;
+// L'écran verrouillé et l'enceinte n'affichent jamais le vrai titre.
+function masquer() { try { navigator.mediaSession.metadata = new MediaMetadata({title: 'Chanson mystère', artist: 'Zistwar Lamizik'}); } catch (e) {} }
+// Quelques frappes de ravanne, pour vérifier que l'enceinte Bluetooth est bien branchée.
+let ctx;
+function testSon() {
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+  for (let m = 0; m < 4; m++) for (const [d, f, v] of [[0, 95, .9], [.33, 210, .45], [.5, 210, .6], [.75, 120, .7]]) {
+    const t = ctx.currentTime + .15 + m + d, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + .06);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + .28);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .3);
+  }
+}
+// Garde l'écran allumé pendant la partie, si le téléphone le permet.
+let veille;
+async function eveiller() { try { if (!veille || veille.released) veille = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.ecran !== 'accueil') eveiller(); });
+function stop() { son.pause(); try { son.currentTime = 0; } catch (e) {} }
+function charger(id) {
+  return new Promise((ok, non) => {
+    const nom = 'dz' + (++nAppel), sc = document.createElement('script');
+    const t = setTimeout(() => fin(non), 8000);
+    const fin = (f, v) => { clearTimeout(t); window[nom] = () => {}; sc.remove(); f(v); };
+    window[nom] = d => d && d.preview ? fin(ok, d.preview) : fin(non);
+    sc.onerror = () => fin(non);
+    sc.src = 'https://api.deezer.com/track/' + id + '?output=jsonp&callback=' + nom;
+    document.head.append(sc);
+  });
+}
+async function preparer(id) {
+  if (pret === id && Date.now() - prisA < 6e5) return;
+  stop(); mode = 'attente'; pret = 0;
+  try {
+    const u = await charger(id); if (S.carte !== id) return;
+    son.src = u; pret = id; prisA = Date.now(); mode = 'son';
+  } catch (e) { if (S.carte !== id) return; mode = 'lien'; }
+  if (S.ecran === 'ecoute') dessiner();
+}
+son.onerror = () => { if (S.ecran === 'ecoute' && pret) { mode = 'lien'; pret = 0; dessiner(); } };
+son.onplaying = masquer;
+son.onplay = son.onpause = son.onended = majSon; son.ontimeupdate = majSon;
+function majSon() {
+  const t = document.getElementById('tambour'); if (!t || !t.classList) return;
+  const j = !son.paused && !son.ended; t.classList.toggle('joue', j); t.setAttribute('aria-label', j ? 'Pause' : "Écouter l'extrait");
+  t.querySelector('.p1').style.display = j ? 'none' : ''; t.querySelector('.p2').style.display = j ? '' : 'none';
+  t.querySelector('.av').style.strokeDashoffset = 100 - 100 * (son.duration ? son.currentTime / son.duration : 0);
+}
+
+/* ---- Dessins ---- */
+const CYMB = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a} 100 100)"><rect x="90" y="2.5" width="20" height="9" rx="3" fill="#5b2c12"/><ellipse cx="100" cy="7" rx="8" ry="2.6" fill="#f6e3a1"/></g>`).join('');
+const PEAU = `<circle cx="100" cy="100" r="98" fill="#8a4a20"/><path d="M100 2a98 98 0 0 1 0 196 98 98 0 0 0 0-196" fill="#6d3714"/>${CYMB}<g class="peau"><circle cx="100" cy="100" r="84" fill="#f7e2b8"/><path d="M166 48a84 84 0 0 1-118 118 84 84 0 0 0 118-118" fill="#e8c88d"/><circle cx="100" cy="100" r="50" fill="#f1d5a0"/></g>`;
+const RAVANNE = `<svg viewBox="0 0 200 200" aria-hidden="true">${PEAU}<circle class="av" cx="100" cy="100" r="66" fill="none" stroke="#c92a24" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 100 100)"/><path class="p1" d="M84 72v56l46-28z" fill="#1b1a3d"/><path class="p2" style="display:none" d="M80 74h14v52H80zm26 0h14v52h-14z" fill="#1b1a3d"/></svg>`;
+const SCENE = `<svg class="scene" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Une ravanne posée sur la plage devant le lagon et Le Morne">
+<defs><linearGradient id="ci" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4694a"/><stop offset="1" stop-color="#ffb347"/></linearGradient><linearGradient id="me" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c6fb0"/><stop offset="1" stop-color="#35c3bd"/></linearGradient></defs>
+<path d="M0 0h800v360H0z" fill="url(#ci)"/><circle cx="560" cy="128" r="62" fill="#ffe59a"/>
+<path d="M0 196c70-26 120-20 190-34s130 6 200 34z" fill="#d9694f"/>
+<path d="M86 200c60-14 84-24 104-60 14-26 22-58 46-64 30-7 66 2 92-2 26-3 30 24 40 48 12 32 40 60 128 78z" fill="#5a3466"/><path d="M328 74c26-3 30 24 40 48 12 32 40 60 128 78H352c-20-40-34-80-24-126z" fill="#43275a"/>
+<path d="M0 196h800v110H0z" fill="url(#me)"/><path d="M505 206h110M520 222h82M535 240h54" stroke="#ffe59a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M0 262c120-14 220 8 380-2s280-20 420 2v14c-150-16-270 0-420 6S120 270 0 280z" fill="#d6f5ee"/>
+<path d="M0 278c120-10 240 12 380 4s290-20 420 0v78H0z" fill="#ffc93c"/>
+<path d="M684 300C692 220 716 150 748 96l12 6c-26 54-44 120-46 200z" fill="#5a2d1a"/><path d="M752 98c-40-34-90-30-120 4 44-16 80-10 120-4zm0 0c-28-46-70-62-112-52 48 10 80 24 112 52zm0 0c-4-44 16-76 48-90v36c-22 10-38 28-48 54zm0 0c-50-6-86 24-92 70 26-38 54-58 92-70zm0 0c20-6 36 0 48 14v40c-10-28-24-44-48-54z" fill="#174f3d"/>
+<ellipse cx="408" cy="338" rx="150" ry="14" fill="#dd9f22"/><g transform="translate(290 118) rotate(-8 110 110) scale(1.1)">${PEAU}</g></svg>`;
+
+const long = c => annees(c).length > 5 ? ' long' : '';
+const scores = () => `<div class="scores">${S.eq.map((e, i) => `<div class="${i === S.tour && S.ecran !== 'fin' ? 'actif' : ''}"><b>${esc(e.n)}</b>${e.j} jeton${e.j > 1 ? 's' : ''}<br>${Object.values(e.f).reduce((n, l) => n + Math.min(l.length, S.but), 0)} / ${S.but * 3} cartes</div>`).join('')}</div>`;
+const radio = (nom, val, choix) => `<div class="choix">${choix.map(([v, t]) => `<label><input type="radio" id="${nom}-${v}" name="${nom}" value="${v}"${v === val ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+const carte = c => `<div class="revele ${c.o}"><span>${NOMS[c.o]}</span><div class="an${long(c)}">${annees(c)}</div><strong>${esc(c.t)}</strong><span>${esc(c.a)}${c.n ? '<br>' + esc(c.n) : ''}</span></div>`;
+const ligne = id => { const c = PAR_ID.get(id); return `<div class="${c.o}"><b class="${long(c).trim()}">${annees(c)}</b><span>${esc(c.t)}, ${esc(c.a)}</span></div>`; };
+const REGLES = () => `<details><summary>Règles du jeu</summary><ol><li>Votre équipe choisit France, Maurice ou Anglophone.</li><li>Écoutez l'extrait, puis placez la chanson dans votre frise, de la plus ancienne à la plus récente.</li><li>Bien placée, la carte est gagnée. Mal placée, elle est perdue, sauf si vous payez 1 jeton et réussissez un défi.</li><li>Avant de valider, vous pouvez parier 1 jeton sur l'artiste ou le titre, annoncé à voix haute. Juste : vous gagnez 1 jeton. Faux : vous le perdez.</li><li>La première équipe à remplir ses trois frises gagne, une fois le tour de table terminé. En cas d'égalité, les jetons départagent.</li></ol><p style="padding-bottom:12px">Certaines vieilles chansons mauriciennes n'ont pas de date précise. Le jeu accepte alors toute place possible.</p></details>`;
+
+const VUES = {
+  accueil: () => `${SCENE}<div><h1>Zistwar Lamizik</h1><p>Écoutez, devinez l'époque, remplissez vos trois frises. ${SONGS.length} chansons de France, de Maurice et du monde anglophone.</p></div>
+    <fieldset><legend>Combien d'équipes ?</legend>${radio('nb', S.nb, [[2, '2'], [3, '3'], [4, '4']])}</fieldset>
+    <div class="noms">${S.noms.slice(0, S.nb).map((n, i) => `<input id="nom${i}" maxlength="16" autocomplete="off" aria-label="Nom de l'équipe ${i + 1}" value="${esc(n)}">`).join('')}</div>
+    <fieldset><legend>Durée</legend>${radio('but', S.but, [[3, 'Courte<br>3 cartes par frise'], [4, 'Normale<br>4 cartes'], [5, 'Longue<br>5 cartes']])}</fieldset>
+    <fieldset><legend>Époques</legend>${radio('depuis', S.depuis, [[0, 'Toutes'], [1980, 'Depuis 1980'], [2000, 'Depuis 2000']])}</fieldset>
+    <div class="note enceinte"><div><strong>Enceinte Bluetooth</strong><br>Connectez-la dans les réglages Bluetooth du téléphone, puis montez le volume.</div><button class="clair" data-a="tester">Tester le son</button></div>
+    <button data-a="jouer">Commencer la partie</button>${S.eq && S.reprise ? '<button class="clair" data-a="reprendre">Reprendre la partie en cours</button>' : ''}${REGLES()}`,
+  choix: () => { const e = S.eq[S.tour]; return `${scores()}<h2>${esc(e.n)}, quelle destination ?</h2>
+    ${Object.entries(NOMS).map(([o, n]) => { const k = e.f[o].length, p = k >= S.but; return `<button class="pile ${o}" data-a="pile" data-v="${o}"${p ? ' disabled' : ''}><strong>${n}</strong><small>${p ? 'Frise complète' : `${k} sur ${S.but} cartes`}</small><span class="points">${Array.from({length: S.but}, (_, i) => `<i${i < k ? ' class="ok"' : ''}></i>`).join('')}</span></button>`; }).join('')}
+    <div class="bas">${REGLES()}<button class="lien" data-a="accueil">Retour à l'accueil</button></div>`; },
+  ecoute: () => { const e = S.eq[S.tour], c = PAR_ID.get(S.carte), f = e.f[c.o];
+    const fente = i => `<button data-a="place" data-v="${i}" aria-pressed="${S.place === i}">${S.place === i ? 'Votre choix' : i === 0 ? 'Avant' : i === f.length ? 'Après' : 'Entre les deux'}</button>`;
+    return `${scores()}${mode === 'lien'
+      ? `<div class="note"><strong>L'équipe adverse prend le téléphone.</strong> Elle ouvre l'extrait et cache l'écran, car le titre s'affiche. Le son sort aussi sur l'enceinte Bluetooth. Puis elle revient ici.</div><a class="bouton ${c.o}" id="lien" target="_blank" rel="noopener" href="https://widget.deezer.com/widget/dark/track/${c.id}">Ouvrir l'extrait</a>`
+      : `<button class="tambour" id="tambour" data-a="son" aria-label="Écouter l'extrait"${mode === 'son' ? '' : ' disabled'}>${RAVANNE}</button>${mode === 'son' ? '' : '<p style="text-align:center">Chargement de l\'extrait...</p>'}`}
+    <h2>Où la placer ?</h2><div class="frise">${f.map((id, i) => fente(i) + ligne(id)).join('') + fente(f.length)}</div>
+    <label class="pari"><input type="checkbox" id="pari"${S.pari ? ' checked' : ''}${e.j ? '' : ' disabled'}><span>${e.j ? "Parier 1 jeton : on annonce l'artiste ou le titre" : 'Plus de jeton pour parier'}</span></label>
+    <div class="bas"><button data-a="valider"${S.place == null ? ' disabled' : ''}>Valider la place</button><button class="lien" data-a="changer">Changer de chanson</button></div>`; },
+  reponse: () => { const e = S.eq[S.tour], c = PAR_ID.get(S.carte); return `${scores()}<p class="verdict">${S.juste ? 'Bien placée !' : S.sauve ? 'Défi réussi, carte gardée !' : 'Raté, mal placée'}</p>${carte(c)}
+    ${S.pari ? `<div class="note"><strong>Et le pari ?</strong> L'artiste ou le titre annoncé était-il juste ?</div><div class="duo"><button data-a="pari" data-v="1">Oui, +1 jeton</button><button class="clair" data-a="pari" data-v="0">Non, -1 jeton</button></div>`
+      : `<div class="bas">${!S.juste && !S.sauve && !S.tente && e.j ? '<button data-a="defi">Tenter un défi pour 1 jeton</button>' : ''}<button class="${!S.juste && !S.sauve && !S.tente && e.j ? 'clair' : ''}" data-a="suite">Équipe suivante</button></div>`}`; },
+  defi: () => { const d = DEFIS[S.defi]; return `${scores()}<h2>Défi : ${d[0].toLowerCase()}</h2><div class="note" style="font-size:20px">${d[1]}</div>${d[2] ? `<details><summary>Voir la réponse (équipe adverse)</summary><p style="padding-bottom:12px">${d[2]}</p></details>` : ''}<p>L'équipe adverse juge.</p><div class="duo"><button data-a="juge" data-v="1">Réussi</button><button class="clair" data-a="juge" data-v="0">Raté</button></div>`; },
+  fin: () => { const g = S.eq.filter(fini), m = Math.max(...g.map(e => e.j)), v = g.filter(e => e.j === m); return `${SCENE}<h1>${v.length > 1 ? 'Égalité : ' : 'Bravo '}${v.map(e => esc(e.n)).join(' et ')} !</h1>${scores()}<button data-a="jouer">Rejouer avec les mêmes équipes</button><button class="lien" data-a="accueil">Changer les réglages</button>
+    ${v.map(e => `<h3>Les frises de ${esc(e.n)}</h3><div class="frise">${Object.values(e.f).flat().map(ligne).join('')}</div>`).join('')}`; }
+};
+
+const ACTIONS = {
+  jouer() { commencer(); eveiller(); },
+  tester() { testSon(); },
+  reprendre() { S.ecran = S.reprise; S.reprise = ''; if (S.ecran === 'ecoute') preparer(S.carte); },
+  accueil() { stop(); S.reprise = S.ecran === 'fin' ? '' : S.ecran; S.ecran = 'accueil'; },
+  pile(o) { S.carte = piocher(o); S.place = null; S.pari = S.juste = S.sauve = S.tente = false; S.ecran = 'ecoute'; mode = mode === 'lien' ? 'lien' : 'attente'; preparer(S.carte); },
+  changer() { ACTIONS.pile(PAR_ID.get(S.carte).o); },
+  async son() {
+    if (!son.paused) return son.pause();
+    if (Date.now() - prisA > 6e5) await preparer(S.carte);
+    son.play().catch(() => {});
+  },
+  place(i) { S.place = +i; },
+  valider() {
+    const e = S.eq[S.tour], c = PAR_ID.get(S.carte); if (S.place == null) return;
+    S.juste = bienPlace(e.f[c.o], c, S.place); if (S.juste) e.f[c.o] = ranger(e.f[c.o], c.id);
+    S.ecran = 'reponse';
+  },
+  pari(v) { S.eq[S.tour].j += +v ? 1 : -1; S.pari = false; },
+  defi() { S.eq[S.tour].j--; S.tente = true; if (!S.defis.length) S.defis = hasard(DEFIS.map((_, i) => i)); S.defi = S.defis.pop(); S.ecran = 'defi'; },
+  juge(v) { if (+v) { const c = PAR_ID.get(S.carte), e = S.eq[S.tour]; S.sauve = true; e.f[c.o] = ranger(e.f[c.o], c.id); } S.ecran = 'reponse'; },
+  suite() { suivant(); }
+};
+let vu = '';
+function dessiner() {
+  const a = document.activeElement, cle = a && a.dataset && a.dataset.a ? `[data-a="${a.dataset.a}"]${a.dataset.v != null ? `[data-v="${a.dataset.v}"]` : ''}` : a && a.id ? '#' + a.id : '';
+  jeu.innerHTML = VUES[S.ecran](); majSon();
+  if (vu !== S.ecran + S.tour + S.carte) { scrollTo(0, 0); vu = S.ecran + S.tour + S.carte; } else if (cle) jeu.querySelector(cle)?.focus({preventScroll: true});
+  garder();
+}
+function garder() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
+jeu.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
+  ACTIONS[b.dataset.a](b.dataset.v); if (b.dataset.a !== 'son' && b.dataset.a !== 'tester') dessiner();
+});
+jeu.addEventListener('input', ev => {
+  const i = ev.target;
+  if (i.id === 'pari') S.pari = i.checked;
+  else if (i.id.startsWith('nom')) S.noms[+i.id.slice(3)] = i.value;
+  else if (i.type === 'radio') { S[i.name] = +i.value; if (i.name === 'nb') return dessiner(); }
+  garder();
+});
+function valide(d) { return d && VUES[d.ecran] && Array.isArray(d.noms) && (!d.eq || (d.eq.every(e => Object.values(e.f).flat().every(id => PAR_ID.has(id))) && (!d.carte || PAR_ID.has(d.carte)))); }
+function demarrer(d) {
+  if (!valide(d)) { try { d = JSON.parse(localStorage.getItem(CLE)); } catch (e) { d = null; } }
+  if (valide(d)) S = d;
+  if (S.ecran === 'ecoute') preparer(S.carte);
+  dessiner();
+}
+const chaud = window.claude?.hot;
+chaud?.snapshot?.(() => S);
+if (chaud?.ready) chaud.ready(demarrer); else demarrer(chaud?.data);
+}
+</script>
+</body>
+</html>
